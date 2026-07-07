@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:15
+    container_name: myproject_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: myproject
+      POSTGRES_USER: myproject_user
+      POSTGRES_PASSWORD: myproject_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: myproject_web
+    restart: unless-stopped
+    command: >
+      sh -c "
+        python manage.py migrate &&
+        python manage.py runserver 0.0.0.0:8000
+      "
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: django-insecure-dev-key
+      DEBUG: "1"
+      DB_NAME: myproject
+      DB_USER: myproject_user
+      DB_PASSWORD: myproject_pass
+      DB_HOST: db
+      DB_PORT: 5432
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
